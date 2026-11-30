@@ -1,7 +1,29 @@
 venv/
 .venv/
-**pycache**/
+__pycache__/
 *.py[cod]
 .env
 .env.*
 !.env.example
+
+**/local.settings.json
+
+# Azurite temporary files
+AzuriteConfig
+__azurite_db_*
+__blobstorage__/
+__queuestorage__/
+__tablestorage__/
+
+# Neon browser download files
+Neon Console.html
+Neon Console_files/
+
+# Exported database data
+Weather_Data_Export.csv
+
+# Old Azure Functions local project
+Weather_Function_App/
+
+# Old Azure setup file
+Azure_WeatherDB_Setup.sql

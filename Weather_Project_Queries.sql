@@ -414,3 +414,10 @@ max(timestamp) as latest_record
 from weather_data
 group by city
 order by city;
+
+SELECT
+    COUNT(*) AS total_records,
+    COUNT(DISTINCT city) AS total_cities,
+    MIN("timestamp") AS first_record,
+    MAX("timestamp") AS latest_record
+FROM public.weather_data;
