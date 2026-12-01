@@ -4,146 +4,147 @@
 
 This project is an end-to-end **real-time weather data analytics pipeline** built to collect, store, analyze, and visualize weather data for five major Indian cities.
 
-Weather data is collected automatically every **15 minutes** using the **Open-Meteo API**, processed using Python, stored in PostgreSQL, analyzed using SQL, and visualized through an interactive Power BI dashboard.
+Weather data is collected from the **Open-Meteo API** using Python. GitHub Actions automates data collection at 15-minute intervals, and the collected records are stored in **Neon PostgreSQL**. SQL is used for data analysis, and Power BI provides interactive visualizations.
 
-The project demonstrates the complete workflow of a Data Analyst project — from **API data collection and database storage to SQL analysis and business-focused visualization**.
-
----
+The project demonstrates a complete Data Analyst workflow — from API integration and automated data collection to cloud database management, SQL analysis, and business-focused visualization.
 
 ## 🎯 Project Objectives
 
-* Collect real-time weather data from an external API.
-* Automate data collection at 15-minute intervals.
-* Collect weather information for multiple cities.
-* Store structured data in PostgreSQL.
-* Perform data cleaning and validation.
-* Analyze weather trends using SQL.
-* Apply SQL concepts such as CTEs, subqueries, window functions, and correlation analysis.
-* Build an interactive Power BI dashboard.
-* Generate meaningful insights from temperature, humidity, precipitation, wind speed, and weather conditions.
-
----
+- Collect real-time weather data from an external API.
+- Automate data collection using GitHub Actions.
+- Collect weather information for multiple cities.
+- Store structured data in cloud PostgreSQL.
+- Perform data cleaning and validation.
+- Analyze weather trends using SQL.
+- Apply CTEs, subqueries, window functions, and correlation analysis.
+- Build an interactive Power BI dashboard.
+- Generate insights from temperature, humidity, precipitation, wind speed, and weather conditions.
 
 ## 🏙️ Cities Covered
 
-The project currently collects weather data for:
-
-* Mumbai
-* Pune
-* Hyderabad
-* Chennai
-* Delhi
-
----
+- Mumbai
+- Pune
+- Hyderabad
+- Chennai
+- Delhi
 
 ## 🛠️ Technologies Used
 
-| Technology         | Purpose                                      |
-| ------------------ | -------------------------------------------- |
-| **Python**         | API data collection, cleaning and automation |
-| **Requests**       | API communication                            |
-| **Pandas**         | Data processing and transformation           |
-| **PostgreSQL**     | Data storage and querying                    |
-| **SQL**            | Data analysis and insight generation         |
-| **Power BI**       | Interactive dashboard and visualization      |
-| **Open-Meteo API** | Weather and geocoding data source            |
-
----
+| Technology | Purpose |
+|---|---|
+| Python | API data collection and processing |
+| Requests | API communication |
+| Pandas | Data cleaning and transformation |
+| pg8000 | PostgreSQL database connectivity |
+| Neon PostgreSQL | Cloud database storage |
+| SQL | Data analysis and insight generation |
+| GitHub Actions | Scheduled workflow automation |
+| Power BI | Interactive dashboard and visualization |
+| Open-Meteo API | Weather and geocoding data source |
+| Git & GitHub | Version control and project hosting |
 
 ## 🔄 Project Architecture
 
 ```text
-                    Open-Meteo API
-                          │
-                          ▼
-                 Python Data Collector
-                          │
-              ┌───────────┴───────────┐
-              │                       │
-        Geocoding API           Weather API
-              │                       │
-              └───────────┬───────────┘
-                          │
-                          ▼
-                  Data Cleaning
-                          │
-                          ▼
-                    PostgreSQL
-                          │
-                          ▼
-                    SQL Analysis
-                          │
-                          ▼
-                     Power BI
-                          │
-                          ▼
-                 Interactive Dashboard
+                 Open-Meteo API
+                       |
+                       v
+               GitHub Actions
+              (Every 15 Minutes)
+                       |
+                       v
+             Python Weather Collector
+                       |
+              +--------+--------+
+              |                 |
+              v                 v
+         Geocoding API      Weather API
+              |                 |
+              +--------+--------+
+                       |
+                       v
+                Data Cleaning
+                       |
+                       v
+                Neon PostgreSQL
+                       |
+                 +-----+-----+
+                 |           |
+                 v           v
+             SQL Analysis  Power BI
+                               |
+                               v
+                     Interactive Dashboard
 ```
-
----
 
 ## 📡 Data Collection
 
-The Python pipeline uses two Open-Meteo APIs:
+The Python pipeline uses two Open-Meteo APIs.
 
 ### 1. Geocoding API
 
-The geocoding API converts a city name into its corresponding latitude and longitude.
-
-```text
-City Name
-   ↓
-Geocoding API
-   ↓
-Latitude + Longitude
-```
+Converts city names into their corresponding latitude and longitude.
 
 ### 2. Weather API
 
-The coordinates are then passed to the weather API to retrieve current weather information.
+Uses the coordinates to retrieve current weather information.
 
 The project collects:
 
-* Temperature
-* Relative Humidity
-* Precipitation
-* Wind Speed
-* Cloud Cover
-* Weather Code
-* Timestamp
-* City
-
----
+- Temperature
+- Relative Humidity
+- Precipitation
+- Wind Speed
+- Cloud Cover
+- Weather Code
+- Timestamp
+- City
 
 ## ⏱️ Automated Data Collection
 
-The Python script runs continuously and collects weather information every **15 minutes**.
+The project uses **GitHub Actions** to execute the Python weather collector automatically.
+
+The workflow is configured with a 15-minute cron schedule and also supports manual execution through `workflow_dispatch`.
 
 ```text
-Collect Data
-     ↓
-Clean & Validate
-     ↓
-Store in PostgreSQL
-     ↓
-Wait 15 Minutes
-     ↓
-Collect Again
+GitHub Actions Scheduler
+          |
+          v
+Install Python Dependencies
+          |
+          v
+Run Weather_Collector.py
+          |
+          v
+Fetch Weather Data
+          |
+          v
+Clean and Validate Data
+          |
+          v
+Connect to Neon PostgreSQL
+          |
+          v
+Insert New Weather Records
 ```
 
-The pipeline also includes retry handling for API failures and request timeouts.
+The collector includes API retry handling, request timeouts, and duplicate-record protection.
 
----
+GitHub Actions executes the scheduled workflow on cloud-hosted runners, so the local computer does not need to remain switched on.
 
-## 🗄️ PostgreSQL Database
+Scheduled executions may occasionally be delayed by GitHub.
 
-The collected weather data is stored in a PostgreSQL table:
+## 🗄️ Neon PostgreSQL Database
+
+The collected weather data is stored in **Neon PostgreSQL**, a cloud-hosted PostgreSQL database.
+
+Database table:
 
 ```text
-weather_data
+public.weather_data
 ```
 
-Main fields include:
+Main fields:
 
 ```text
 id
@@ -163,194 +164,200 @@ A unique constraint on:
 (timestamp, city)
 ```
 
-helps prevent duplicate weather records.
+prevents duplicate weather records.
 
----
+Python connects to Neon using `pg8000` and an environment-based database connection string.
+
+Database credentials are maintained securely using environment variables and GitHub repository secrets. Sensitive credentials are not committed to GitHub.
+
+## 🔁 Database Migration
+
+The project involved a two-stage database migration:
+
+**Stage 1: Local PostgreSQL to Azure PostgreSQL**
+
+Historical weather records were migrated from the local PostgreSQL database to Azure PostgreSQL Flexible Server.
+
+**Stage 2: Azure PostgreSQL to Neon PostgreSQL**
+
+Historical records were migrated from Azure PostgreSQL to Neon PostgreSQL, with record counts and data consistency verified.
+
+Migration scripts:
+
+- `Weather_Migration.py`
+- `Migrate_Azure_To_Neon.py`
+
+The final application pipeline uses Neon PostgreSQL.
 
 ## 🧹 Data Cleaning & Validation
 
-Before storing the data, the Python pipeline performs several checks:
+Before storing weather data, the Python pipeline performs several checks:
 
-* Removes leading/trailing spaces from city names.
-* Removes records with missing timestamp or city.
-* Removes duplicate `(timestamp, city)` combinations.
-* Checks whether all expected cities were successfully collected.
-* Handles API failures using retry logic.
-* Uses request timeouts to prevent indefinite API calls.
+- Removes leading and trailing spaces from city names.
+- Removes records with missing timestamps or city names.
+- Prevents duplicate `(timestamp, city)` combinations.
+- Checks whether expected cities were successfully collected.
+- Handles API failures using retry logic.
+- Uses request timeouts to prevent indefinite API calls.
 
----
+## 📊 SQL Analysis
 
-# 📊 SQL Analysis
-
-The project contains a dedicated SQL file documenting the analytical work performed during the project.
-
-The SQL analysis includes:
+The project contains a dedicated SQL file documenting the analytical work.
 
 ### Data Validation
 
-* Database and table inspection
-* Record counts
-* Duplicate checks
-* Missing data checks
-* Collection completeness
-* Missing-city detection
+- Database and table inspection
+- Record counts
+- Duplicate checks
+- Missing data checks
+- Collection completeness
+- Missing-city detection
 
 ### Weather Analysis
 
-* Average temperature by city
-* Average humidity by city
-* Average wind speed
-* Total precipitation
-* Temperature range
-* City-level comparisons
+- Average temperature by city
+- Average humidity by city
+- Average wind speed
+- Total precipitation
+- Temperature range
+- City-level comparisons
 
 ### Time-Series Analysis
 
-* Temperature changes over time
-* `LAG()` window function
-* Largest temperature increase
-* Largest temperature decrease
-* Hourly temperature analysis
-* Temperature variation by city
+- Temperature changes over time
+- `LAG()` window function
+- Largest temperature increase
+- Largest temperature decrease
+- Hourly temperature analysis
+- Temperature variation by city
 
 ### Advanced SQL
 
-The project also uses:
-
-* CTEs
-* Subqueries
-* Window functions
-* `ROW_NUMBER()`
-* Aggregations
-* `GROUP BY`
-* `HAVING`
-* `ORDER BY`
-* Correlation analysis
+- CTEs
+- Subqueries
+- Window functions
+- `ROW_NUMBER()`
+- Aggregations
+- `GROUP BY`
+- `HAVING`
+- `ORDER BY`
+- Correlation analysis
 
 ### Example Analytical Question
 
-One of the analytical questions answered using SQL was:
+**Which city has the second-highest average temperature?**
 
-> **Which city has the second-highest average temperature?**
+The historical analysis identified Delhi at 31.98°C.
 
-The analysis identified:
+## 📈 Power BI Dashboard
 
-**Delhi — 31.98°C**
+The weather data stored in Neon PostgreSQL is analyzed and visualized using Power BI.
 
----
+### Dashboard Preview
 
-# 📈 Power BI Dashboard
-
-The weather data stored in PostgreSQL was analyzed and visualized using Power BI to compare weather patterns across Mumbai, Pune, Hyderabad, Chennai, and Delhi.
-
-## 📊 Dashboard Preview
-
-### Dashboard — Page 1
+#### Dashboard — Page 1
 
 ![Real-Time Weather Analytics Dashboard - Page 1](Weather_Project_Page1.png)
 
-### Dashboard — Page 2
+#### Dashboard — Page 2
 
 ![Real-Time Weather Analytics Dashboard - Page 2](Weather_Project_Page2.png)
 
-## 📌 Key Dashboard Features
+### Key Dashboard Features
 
-* **KPI Cards:** Average temperature, average humidity, and average wind speed.
-* **Average Temperature by City:** Compare temperature levels across the five cities.
-* **Temperature Trends Over Time:** Analyze temperature variations across collected timestamps.
-* **Scatter Chart:** Explore relationships between weather variables.
-* **City-Wise Comparison:** Compare weather metrics across different cities.
-* **Interactive Visualizations:** Explore weather data and identify patterns through dashboard charts.
+- **KPI Cards:** Average temperature, average humidity, and average wind speed.
+- **Average Temperature by City:** Compare temperature levels across five cities.
+- **Temperature Trends Over Time:** Analyze temperature variations across timestamps.
+- **Scatter Chart:** Explore relationships between weather variables.
+- **City-Wise Comparison:** Compare weather metrics across different cities.
+- **Interactive Visualizations:** Explore weather patterns through dashboard charts.
 
-## 🎯 Dashboard Purpose
+The existing Power BI dashboard has been reconnected to Neon PostgreSQL.
 
-The dashboard provides a consolidated view of the collected weather data, helping users compare weather conditions, identify temperature variations, and explore relationships between weather parameters across the five cities.
----
+## 🔎 Key Insights
 
-# 🔎 Key Insights
+The following observations are from the validated historical dataset (10 October 2026):
 
-The analysis of weather data collected from Chennai, Delhi, Hyderabad, Mumbai, and Pune provides the following observations from the validated dataset (10 October 2026):
+- **Temperature Comparison:** Chennai recorded the highest average temperature at 33.81°C, while Pune recorded the lowest at 27.80°C.
+- **Humidity Comparison:** Mumbai recorded the highest average relative humidity at 71.08%, while Hyderabad recorded the lowest at 49.71%.
+- **Multi-City Monitoring:** The pipeline collects weather attributes across five cities.
+- **Time-Series Analysis:** Timestamped records support temperature trend analysis and comparisons between cities.
+- **Automated Collection:** GitHub Actions schedules weather collection every 15 minutes.
 
-* **Temperature Comparison:** Chennai recorded the highest average temperature at **33.81°C**, while Pune recorded the lowest at **27.80°C**—a difference of **6.28°C**.
-* **Humidity Comparison:** Mumbai recorded the highest average relative humidity at **71.08%**, while Hyderabad recorded the lowest at **49.71%**—a difference of **21.37 percentage points**.
-* **Multi-City Monitoring:** The pipeline collects temperature, humidity, precipitation, wind speed, and other weather attributes across five cities, enabling comparative analysis.
-* **Time-Series Analysis:** Timestamped weather records support the analysis of temperature changes over time and comparisons between cities.
-* **Data Refresh and Monitoring:** The Python collector retrieves weather data at 15-minute intervals and stores it in PostgreSQL. Power BI retrieves the updated data when its configured refresh or query runs.
-
-*Note: The numerical findings represent the collected dataset at the time of validation and may change as new weather records are added. They should not be interpreted as long-term climate averages.*
-
-
----
+*Note: These numerical findings represent a historical dataset snapshot and are not long-term climate averages.*
 
 ## 🗂️ Project Files
 
-| File                              | Description                                |
-| --------------------------------- | ------------------------------------------ |
-| `Weather_Collector.py`            | Python weather data collection script      |
-| `test_postgresql.py`              | PostgreSQL connection and database testing |
-| `Weather_Project_Queries.sql`     | SQL queries used for analysis              |
-| `Real_Time_Weather_Analysis.pbix` | Power BI dashboard                         |
-| `Weather_Data.csv`                | Exported weather dataset                   |
-| `Weather_Project_Page1.png`       | Dashboard screenshot, Page 1               |
-| `Weather_Project_Page2.png`       | Dashboard screenshot, Page 2               |
+| File | Description |
+|---|---|
+| `Weather_Collector.py` | Python weather collection script |
+| `Weather_Migration.py` | Local PostgreSQL to Azure migration |
+| `Migrate_Azure_To_Neon.py` | Azure to Neon migration |
+| `Weather_Project_Queries.sql` | SQL analytical queries |
+| `Real_Time_Weather_Analysis.pbix` | Power BI dashboard |
+| `requirements.txt` | Python dependencies |
+| `.github/workflows/weather_collector.yml` | GitHub Actions automation workflow |
+| `Weather_Data.csv` | Exported weather dataset |
+| `Weather_Project_Page1.png` | Dashboard screenshot, Page 1 |
+| `Weather_Project_Page2.png` | Dashboard screenshot, Page 2 |
 
+## 🚀 How the Project Works
 
-# 🚀 How the Project Works
+### Step 1 — Fetch Weather Data
 
-### Step 1 — Run the Python Collector
-
-The Python script connects to the Open-Meteo APIs and retrieves weather information for the five cities.
+The Python collector retrieves weather information from the Open-Meteo APIs for five cities.
 
 ### Step 2 — Process the Data
 
-Pandas is used to create and clean the weather records.
+Pandas is used to structure, clean, and validate the weather records.
 
 ### Step 3 — Store the Data
 
-The processed records are inserted into PostgreSQL.
+The processed records are inserted into Neon PostgreSQL using `pg8000`.
 
-### Step 4 — Analyze the Data
+### Step 4 — Automate Collection
 
-SQL queries are used to perform data validation, statistical analysis, time-series analysis, and city-level comparisons.
+GitHub Actions executes the collector on a scheduled 15-minute workflow.
 
-### Step 5 — Visualize the Results
+### Step 5 — Analyze the Data
 
-The analyzed data is presented through an interactive Power BI dashboard.
+SQL queries perform data validation, statistical analysis, time-series analysis, and city-level comparisons.
 
----
+### Step 6 — Visualize the Results
 
-# 💡 Skills Demonstrated
+Power BI connects to Neon PostgreSQL to present the collected data through an interactive dashboard.
 
-This project demonstrates practical experience in:
+## 💡 Skills Demonstrated
 
-* Python
-* API Integration
-* Data Collection
-* Data Cleaning
-* Pandas
-* PostgreSQL
-* SQL
-* CTEs
-* Subqueries
-* Window Functions
-* Time-Series Analysis
-* Correlation Analysis
-* Power BI
-* Data Visualization
-* Dashboard Development
-* Data Pipeline Automation
+- Python
+- REST API Integration
+- Data Collection
+- Data Cleaning
+- Pandas
+- PostgreSQL
+- Neon Cloud Database
+- SQL
+- CTEs and Subqueries
+- Window Functions
+- Time-Series Analysis
+- Correlation Analysis
+- Git and GitHub
+- GitHub Actions
+- Workflow Automation
+- Power BI
+- Data Visualization
+- Dashboard Development
+- Database Migration
 
----
+## 🎓 Project Learning
 
-# 🎓 Project Learning
-
-Through this project, I gained practical experience in building an end-to-end data analytics workflow rather than working only with static datasets.
+Through this project, I gained practical experience in building an end-to-end automated data analytics workflow rather than working only with static datasets.
 
 The project helped me understand how to:
 
-**Collect → Clean → Store → Analyze → Visualize → Generate Insights**
+**Collect → Clean → Store → Automate → Analyze → Visualize → Generate Insights**
 
-using a combination of REST API, Python, PostgreSQL, SQL, and Power BI.
+using REST APIs, Python, Neon PostgreSQL, SQL, GitHub Actions, and Power BI.
 
 ## 👨‍💻 Author
 

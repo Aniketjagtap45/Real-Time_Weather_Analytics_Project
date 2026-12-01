@@ -27,3 +27,6 @@ Weather_Function_App/
 
 # Old Azure setup file
 Azure_WeatherDB_Setup.sql
+
+#Power BI backup file
+Real_Time_Weather_Analysis_Backup.pbix
